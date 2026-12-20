@@ -6,6 +6,8 @@ import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
+const IS_HEADED = process.argv.includes('--headed');
+const FULL_HD_VIEWPORT = { width: 1920, height: 1080 };
 
 export default defineConfig({
   testDir: './tests',
@@ -38,15 +40,32 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Maximize the browser window when running headed locally;
+        // use Full HD viewport in headless/CI runs so screenshots & videos stay full-width.
+        ...(IS_HEADED && !process.env.CI
+          ? {
+              viewport: null,
+              deviceScaleFactor: undefined,
+              launchOptions: { args: ['--start-maximized'] },
+            }
+          : { viewport: FULL_HD_VIEWPORT }),
+      },
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+        viewport: FULL_HD_VIEWPORT,
+      },
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: FULL_HD_VIEWPORT,
+      },
     },
   ],
 });
