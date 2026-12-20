@@ -1,0 +1,32 @@
+{
+  "name": "saucedemo-playwright-ts",
+  "version": "1.0.0",
+  "main": "index.js",
+  "description": "End-to-end QA automation framework for SauceDemo built with Playwright, TypeScript, and the Page Object Model",
+  "scripts": {
+    "test": "playwright test --grep-invert @demo-failure",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression --grep-invert @demo-failure",
+    "test:headed": "playwright test --headed --grep-invert @demo-failure",
+    "test:ui": "playwright test --ui",
+    "test:failure-demo": "playwright test --grep @demo-failure --project=chromium",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "qa-automation",
+    "test-automation",
+    "e2e-testing",
+    "page-object-model"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.1.2"
+  }
+}
