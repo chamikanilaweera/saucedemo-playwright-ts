@@ -70,7 +70,7 @@ saucedemo-playwright-ts/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/saucedemo-playwright-ts.git
+git clone https://github.com/chamikanilaweera/saucedemo-playwright-ts.git
 cd saucedemo-playwright-ts
 
 # 2. Install dependencies
