@@ -170,6 +170,6 @@ When a test fails, the framework automatically captures:
 
 ## Author
 
-- **Name:** [Your Name]
-- **LinkedIn:** [linkedin.com/in/your-profile](https://www.linkedin.com/in/your-profile)
-- **Portfolio / GitHub:** [github.com/YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+- **Name:** Chamika Nilaweera
+- **LinkedIn:** https://www.linkedin.com/in/chamika-nilaweera/
+
