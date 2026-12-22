@@ -12,11 +12,12 @@ test.describe('Inventory', () => {
 
       await test.step('Verify a featured product displays its price and Add to cart button', async () => {
         const backpackCard = authenticatedInventoryPage.getProductCard(PRODUCTS.backpack.name);
+        const backpackPrice = backpackCard.getByTestId('inventory-item-price');
+        const addToCartButton = backpackCard.getByRole('button', { name: 'Add to cart' });
+
         await expect(backpackCard).toBeVisible();
-        await expect(backpackCard.getByTestId('inventory-item-price')).toHaveText(
-          PRODUCTS.backpack.priceText,
-        );
-        await expect(backpackCard.getByRole('button', { name: 'Add to cart' })).toBeVisible();
+        await expect(backpackPrice).toHaveText(PRODUCTS.backpack.priceText);
+        await expect(addToCartButton).toBeVisible();
         await expect(backpackCard.getByRole('img')).toBeVisible();
       });
     },
@@ -37,14 +38,17 @@ test.describe('Inventory', () => {
             const expectedNames = [...displayedNames].sort((a, b) =>
               sortCase.direction === 'asc' ? a.localeCompare(b) : b.localeCompare(a),
             );
+
             expect(displayedNames).toEqual(expectedNames);
-          } else {
-            const displayedPrices = await authenticatedInventoryPage.getAllProductPrices();
-            const expectedPrices = [...displayedPrices].sort((a, b) =>
-              sortCase.direction === 'asc' ? a - b : b - a,
-            );
-            expect(displayedPrices).toEqual(expectedPrices);
+            return;
           }
+
+          const displayedPrices = await authenticatedInventoryPage.getAllProductPrices();
+          const expectedPrices = [...displayedPrices].sort((a, b) =>
+            sortCase.direction === 'asc' ? a - b : b - a,
+          );
+
+          expect(displayedPrices).toEqual(expectedPrices);
         });
       },
     );

@@ -6,7 +6,7 @@ import {
   VALID_CUSTOMER,
 } from '../test-data/checkout';
 import { PRODUCTS } from '../test-data/products';
-import { roundCurrency } from '../utils/helpers';
+import { calculateOrderTotals } from '../utils/helpers';
 
 test.describe('Checkout', () => {
   test(
@@ -71,6 +71,7 @@ test.describe('Checkout', () => {
         for (const item of itemsToBuy) {
           await authenticatedInventoryPage.addProductToCart(item.name);
         }
+
         await authenticatedInventoryPage.header.openCart();
         await cartPage.proceedToCheckout();
         await checkoutPage.submitCustomerInfo(VALID_CUSTOMER);
@@ -79,16 +80,13 @@ test.describe('Checkout', () => {
       await test.step('Verify item subtotal, 8% tax, and final total match calculations', async () => {
         await expect(checkoutPage.summaryItems).toHaveCount(itemsToBuy.length);
 
-        const expectedSubtotal = roundCurrency(
-          itemsToBuy.reduce((sum, item) => sum + item.price, 0),
+        const expectedTotals = calculateOrderTotals(
+          itemsToBuy.map((item) => item.price),
+          TAX_RATE,
         );
-        const expectedTax = roundCurrency(expectedSubtotal * TAX_RATE);
-        const expectedTotal = roundCurrency(expectedSubtotal + expectedTax);
+        const actualTotals = await checkoutPage.getOrderTotals();
 
-        const { subtotal, tax, total } = await checkoutPage.getOrderTotals();
-        expect(subtotal).toBe(expectedSubtotal);
-        expect(tax).toBe(expectedTax);
-        expect(total).toBe(expectedTotal);
+        expect(actualTotals).toEqual(expectedTotals);
       });
     },
   );

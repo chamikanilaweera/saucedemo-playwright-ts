@@ -1,6 +1,6 @@
-import { Locator, Page } from '@playwright/test';
-import { CustomerInfo } from '../test-data/checkout';
-import { parsePrice } from '../utils/helpers';
+import type { Locator, Page } from '@playwright/test';
+import type { CustomerInfo } from '../test-data/checkout';
+import { type OrderTotals, parsePrice } from '../utils/helpers';
 import { HeaderComponent } from './HeaderComponent';
 
 export class CheckoutPage {
@@ -49,20 +49,20 @@ export class CheckoutPage {
     this.backHomeButton = page.getByRole('button', { name: 'Back Home' });
   }
 
+  private async fillIfProvided(input: Locator, value: string): Promise<void> {
+    if (!value) {
+      return;
+    }
+
+    await input.click();
+    await input.fill(value);
+  }
+
   async fillCustomerInfo(customer: CustomerInfo): Promise<void> {
     await this.page.waitForURL(/\/checkout-step-one\.html$/);
-    if (customer.firstName !== '') {
-      await this.firstNameInput.click();
-      await this.firstNameInput.fill(customer.firstName);
-    }
-    if (customer.lastName !== '') {
-      await this.lastNameInput.click();
-      await this.lastNameInput.fill(customer.lastName);
-    }
-    if (customer.postalCode !== '') {
-      await this.postalCodeInput.click();
-      await this.postalCodeInput.fill(customer.postalCode);
-    }
+    await this.fillIfProvided(this.firstNameInput, customer.firstName);
+    await this.fillIfProvided(this.lastNameInput, customer.lastName);
+    await this.fillIfProvided(this.postalCodeInput, customer.postalCode);
   }
 
   async submitCustomerInfo(customer: CustomerInfo): Promise<void> {
@@ -74,7 +74,7 @@ export class CheckoutPage {
     await this.cancelButton.click();
   }
 
-  async getOrderTotals(): Promise<{ subtotal: number; tax: number; total: number }> {
+  async getOrderTotals(): Promise<OrderTotals> {
     const [subtotalText, taxText, totalText] = await Promise.all([
       this.subtotalLabel.textContent(),
       this.taxLabel.textContent(),

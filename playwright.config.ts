@@ -2,19 +2,29 @@ import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables from .env (falls back to process.env in CI)
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
+const IS_CI = Boolean(process.env.CI);
 const IS_HEADED = process.argv.includes('--headed');
 const FULL_HD_VIEWPORT = { width: 1920, height: 1080 };
+
+// Maximize window for local headed runs; use Full HD in headless/CI for full-width artifacts.
+const CHROMIUM_VIEWPORT_CONFIG =
+  IS_HEADED && !IS_CI
+    ? {
+        viewport: null,
+        deviceScaleFactor: undefined,
+        launchOptions: { args: ['--start-maximized'] },
+      }
+    : { viewport: FULL_HD_VIEWPORT };
 
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 1,
-  workers: process.env.CI ? 2 : undefined,
+  forbidOnly: IS_CI,
+  retries: IS_CI ? 2 : 1,
+  workers: IS_CI ? 2 : undefined,
   timeout: 30_000,
   expect: {
     timeout: 7_000,
@@ -27,8 +37,6 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    // SauceDemo uses `data-test` attributes across the app; mapping testIdAttribute
-    // allows clean, resilient page.getByTestId(...) locators without brittle CSS/XPath.
     testIdAttribute: 'data-test',
     actionTimeout: 10_000,
     navigationTimeout: 15_000,
@@ -42,15 +50,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        // Maximize the browser window when running headed locally;
-        // use Full HD viewport in headless/CI runs so screenshots & videos stay full-width.
-        ...(IS_HEADED && !process.env.CI
-          ? {
-              viewport: null,
-              deviceScaleFactor: undefined,
-              launchOptions: { args: ['--start-maximized'] },
-            }
-          : { viewport: FULL_HD_VIEWPORT }),
+        ...CHROMIUM_VIEWPORT_CONFIG,
       },
     },
     {

@@ -13,15 +13,7 @@ type AppFixtures = {
   productDetailPage: ProductDetailPage;
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
-  /**
-   * Logs in as the standard test user and returns a ready InventoryPage instance.
-   * Each test gets a clean browser context, so state never leaks between tests.
-   */
   authenticatedInventoryPage: InventoryPage;
-  /**
-   * Auto-fixture that attaches a full-page screenshot with test title + timestamp
-   * to the Playwright HTML report whenever a test fails.
-   */
   attachFailureScreenshot: void;
 };
 
@@ -57,7 +49,8 @@ export const test = base.extend<AppFixtures>({
     async ({ page }, use, testInfo) => {
       await use();
 
-      if (testInfo.status !== testInfo.expectedStatus && !page.isClosed()) {
+      const hasFailed = testInfo.status !== testInfo.expectedStatus;
+      if (hasFailed && !page.isClosed()) {
         const screenshot = await page.screenshot({ fullPage: true });
         await testInfo.attach(buildScreenshotAttachmentName(testInfo.title), {
           body: screenshot,

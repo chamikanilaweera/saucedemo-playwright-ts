@@ -2,8 +2,8 @@ import { expect, test } from '../fixtures/test.fixture';
 
 test.describe('Failure Reporting Demo', () => {
   /**
-   * Intentionally failing test used to demonstrate automatic full-page screenshot
-   * attachment, video retention, and trace capture in the Playwright HTML report.
+   * Intentionally failing test to showcase automatic full-page screenshot attachment,
+   * video retention, and trace capture in the Playwright HTML report.
    *
    * Excluded from default runs and CI via `--grep-invert @demo-failure`.
    * Run explicitly with: `npm run test:failure-demo`
@@ -16,7 +16,7 @@ test.describe('Failure Reporting Demo', () => {
         await expect(authenticatedInventoryPage.inventoryContainer).toBeVisible();
       });
 
-      await test.step('Assert an intentionally mismatched heading to trigger failure artifact capture', async () => {
+      await test.step('Assert an intentionally mismatched heading to capture failure artifacts', async () => {
         await expect(authenticatedInventoryPage.header.pageTitle).toHaveText(
           'Expected Mismatched Title (Demo Failure)',
         );

@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/test.fixture';
 import { ORDER_CONFIRMATION, TAX_RATE, VALID_CUSTOMER } from '../test-data/checkout';
 import { PRODUCTS } from '../test-data/products';
 import { USERS } from '../test-data/users';
-import { roundCurrency } from '../utils/helpers';
+import { calculateOrderTotals } from '../utils/helpers';
 
 test.describe('End-to-End Purchase Journey', () => {
   test(
@@ -17,6 +17,7 @@ test.describe('End-to-End Purchase Journey', () => {
 
       await test.step('Sort catalog by price (low to high) and add cheapest item', async () => {
         await inventoryPage.sortBy('lohi');
+
         const prices = await inventoryPage.getAllProductPrices();
         expect(prices[0]).toBe(PRODUCTS.onesie.price);
 
@@ -34,24 +35,23 @@ test.describe('End-to-End Purchase Journey', () => {
       await test.step('Review cart contents and proceed to checkout', async () => {
         await productDetailPage.header.openCart();
         await expect(cartPage.cartItems).toHaveCount(2);
-        expect(await cartPage.getCartItemNames()).toEqual([
-          PRODUCTS.onesie.name,
-          PRODUCTS.backpack.name,
-        ]);
+
+        const cartItemNames = await cartPage.getCartItemNames();
+        expect(cartItemNames).toEqual([PRODUCTS.onesie.name, PRODUCTS.backpack.name]);
+
         await cartPage.proceedToCheckout();
       });
 
       await test.step('Enter shipping information and verify order totals', async () => {
         await checkoutPage.submitCustomerInfo(VALID_CUSTOMER);
 
-        const expectedSubtotal = roundCurrency(PRODUCTS.onesie.price + PRODUCTS.backpack.price);
-        const expectedTax = roundCurrency(expectedSubtotal * TAX_RATE);
-        const expectedTotal = roundCurrency(expectedSubtotal + expectedTax);
+        const expectedTotals = calculateOrderTotals(
+          [PRODUCTS.onesie.price, PRODUCTS.backpack.price],
+          TAX_RATE,
+        );
+        const actualTotals = await checkoutPage.getOrderTotals();
 
-        const { subtotal, tax, total } = await checkoutPage.getOrderTotals();
-        expect(subtotal).toBe(expectedSubtotal);
-        expect(tax).toBe(expectedTax);
-        expect(total).toBe(expectedTotal);
+        expect(actualTotals).toEqual(expectedTotals);
       });
 
       await test.step('Complete order and verify confirmation', async () => {

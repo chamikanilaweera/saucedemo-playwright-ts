@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 export class LoginPage {
   readonly page: Page;
@@ -20,12 +20,14 @@ export class LoginPage {
   }
 
   async login(username: string, password: string): Promise<void> {
-    if (username !== '') {
+    if (username) {
       await this.usernameInput.fill(username);
     }
-    if (password !== '') {
+
+    if (password) {
       await this.passwordInput.fill(password);
     }
+
     await this.loginButton.click();
   }
 }

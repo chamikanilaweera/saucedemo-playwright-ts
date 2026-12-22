@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { HeaderComponent } from './HeaderComponent';
 
 export class CartPage {
@@ -20,7 +20,7 @@ export class CartPage {
 
   getCartItem(productName: string): Locator {
     return this.cartItems.filter({
-      has: this.page.getByTestId('inventory-item-name').filter({ hasText: productName }),
+      has: this.itemNames.filter({ hasText: productName }),
     });
   }
 

@@ -1,5 +1,5 @@
-import { Locator, Page } from '@playwright/test';
-import { SortOptionValue } from '../test-data/products';
+import type { Locator, Page } from '@playwright/test';
+import type { SortOptionValue } from '../test-data/products';
 import { parsePrice } from '../utils/helpers';
 import { HeaderComponent } from './HeaderComponent';
 
@@ -28,23 +28,30 @@ export class InventoryPage {
 
   getProductCard(productName: string): Locator {
     return this.inventoryItems.filter({
-      has: this.page.getByTestId('inventory-item-name').filter({ hasText: productName }),
+      has: this.itemNames.filter({ hasText: productName }),
     });
   }
 
   async addProductToCart(productName: string): Promise<void> {
-    await this.getProductCard(productName).getByRole('button', { name: 'Add to cart' }).click();
+    const addButton = this.getProductCard(productName).getByRole('button', {
+      name: 'Add to cart',
+    });
+    await addButton.click();
   }
 
   async removeProductFromCart(productName: string): Promise<void> {
-    await this.getProductCard(productName).getByRole('button', { name: 'Remove' }).click();
+    const removeButton = this.getProductCard(productName).getByRole('button', {
+      name: 'Remove',
+    });
+    await removeButton.click();
   }
 
   async openProductDetails(productName: string): Promise<void> {
-    const productTitleButton = this.getProductCard(productName)
+    const titleButton = this.getProductCard(productName)
       .getByRole('button', { name: `View details for ${productName}` })
-      .filter({ has: this.page.getByTestId('inventory-item-name') });
-    await productTitleButton.click();
+      .filter({ has: this.itemNames });
+
+    await titleButton.click();
     await this.page.getByTestId('back-to-products').waitFor({ state: 'visible' });
   }
 

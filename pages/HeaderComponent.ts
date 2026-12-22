@@ -1,7 +1,7 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /**
- * Shared header and slide-out navigation drawer present on all authenticated SauceDemo pages.
+ * Shared header and slide-out navigation drawer present on all authenticated pages.
  */
 export class HeaderComponent {
   readonly page: Page;
