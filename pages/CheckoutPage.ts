@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { CustomerInfo } from '../test-data/checkout';
 import { type OrderTotals, parsePrice } from '../utils/helpers';
 import { HeaderComponent } from './HeaderComponent';
@@ -92,7 +92,13 @@ export class CheckoutPage {
   }
 
   async backToHome(): Promise<void> {
-    await this.backHomeButton.click();
-    await this.page.getByTestId('inventory-container').waitFor({ state: 'visible' });
+    const inventoryContainer = this.page.getByTestId('inventory-container');
+
+    await expect(async () => {
+      if (await this.backHomeButton.isVisible()) {
+        await this.backHomeButton.click();
+      }
+      await expect(inventoryContainer).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 10_000 });
   }
 }

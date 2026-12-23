@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Shared header and slide-out navigation drawer present on all authenticated pages.
@@ -28,8 +28,17 @@ export class HeaderComponent {
   }
 
   async logout(): Promise<void> {
-    await this.menuButton.click();
-    await this.logoutLink.waitFor({ state: 'visible' });
+    await expect(async () => {
+      const box = await this.logoutLink.boundingBox();
+      const isMenuOpen = box !== null && box.x >= 0;
+
+      if (!isMenuOpen) {
+        await this.menuButton.click();
+      }
+
+      await expect(this.logoutLink).toBeInViewport({ timeout: 2_000 });
+    }).toPass({ timeout: 10_000 });
+
     await this.logoutLink.click();
   }
 }

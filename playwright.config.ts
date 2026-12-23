@@ -7,27 +7,27 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
 const IS_CI = Boolean(process.env.CI);
 const IS_HEADED = process.argv.includes('--headed');
-const FULL_HD_VIEWPORT = { width: 1920, height: 1080 };
 
-// Maximize window for local headed runs; use Full HD in headless/CI for full-width artifacts.
-const CHROMIUM_VIEWPORT_CONFIG =
+// Maximize Chrome window when running headed locally; keep standard desktop
+// viewport in headless/CI runs so Firefox and WebKit stay fast and flake-free.
+const CHROMIUM_HEADED_CONFIG =
   IS_HEADED && !IS_CI
     ? {
         viewport: null,
         deviceScaleFactor: undefined,
         launchOptions: { args: ['--start-maximized'] },
       }
-    : { viewport: FULL_HD_VIEWPORT };
+    : {};
 
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: IS_CI,
   retries: IS_CI ? 2 : 1,
-  workers: IS_CI ? 2 : undefined,
-  timeout: 60_000,
+  workers: 2,
+  timeout: 45_000,
   expect: {
-    timeout: 7_000,
+    timeout: 10_000,
   },
 
   reporter: [
@@ -53,21 +53,19 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        ...CHROMIUM_VIEWPORT_CONFIG,
+        ...CHROMIUM_HEADED_CONFIG,
       },
     },
     {
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
-        viewport: FULL_HD_VIEWPORT,
       },
     },
     {
       name: 'webkit',
       use: {
         ...devices['Desktop Safari'],
-        viewport: FULL_HD_VIEWPORT,
       },
     },
   ],
