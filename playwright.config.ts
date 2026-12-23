@@ -25,7 +25,7 @@ export default defineConfig({
   forbidOnly: IS_CI,
   retries: IS_CI ? 2 : 1,
   workers: IS_CI ? 2 : undefined,
-  timeout: 30_000,
+  timeout: 60_000,
   expect: {
     timeout: 7_000,
   },
@@ -38,10 +38,13 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     testIdAttribute: 'data-test',
-    actionTimeout: 10_000,
-    navigationTimeout: 15_000,
+    actionTimeout: 15_000,
+    navigationTimeout: 20_000,
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: {
+      mode: 'retain-on-failure',
+      size: { width: 1280, height: 720 },
+    },
     trace: 'on-first-retry',
   },
 

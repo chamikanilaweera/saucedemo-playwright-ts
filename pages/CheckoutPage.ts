@@ -54,7 +54,6 @@ export class CheckoutPage {
       return;
     }
 
-    await input.click();
     await input.fill(value);
   }
 
@@ -94,5 +93,6 @@ export class CheckoutPage {
 
   async backToHome(): Promise<void> {
     await this.backHomeButton.click();
+    await this.page.getByTestId('inventory-container').waitFor({ state: 'visible' });
   }
 }

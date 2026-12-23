@@ -29,6 +29,7 @@ export class HeaderComponent {
 
   async logout(): Promise<void> {
     await this.menuButton.click();
+    await this.logoutLink.waitFor({ state: 'visible' });
     await this.logoutLink.click();
   }
 }
