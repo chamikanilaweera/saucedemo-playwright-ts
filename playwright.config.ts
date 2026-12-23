@@ -6,18 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 const BASE_URL = process.env.BASE_URL || 'https://www.saucedemo.com';
 const IS_CI = Boolean(process.env.CI);
-const IS_HEADED = process.argv.includes('--headed');
-
-// Maximize Chrome window when running headed locally; keep standard desktop
-// viewport in headless/CI runs so Firefox and WebKit stay fast and flake-free.
-const CHROMIUM_HEADED_CONFIG =
-  IS_HEADED && !IS_CI
-    ? {
-        viewport: null,
-        deviceScaleFactor: undefined,
-        launchOptions: { args: ['--start-maximized'] },
-      }
-    : {};
+const FULL_WIDTH_VIEWPORT = { width: 1920, height: 1080 };
 
 export default defineConfig({
   testDir: './tests',
@@ -53,19 +42,25 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        ...CHROMIUM_HEADED_CONFIG,
+        viewport: null,
+        deviceScaleFactor: undefined,
+        launchOptions: {
+          args: ['--start-maximized', '--window-size=1920,1080'],
+        },
       },
     },
     {
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
+        viewport: FULL_WIDTH_VIEWPORT,
       },
     },
     {
       name: 'webkit',
       use: {
         ...devices['Desktop Safari'],
+        viewport: FULL_WIDTH_VIEWPORT,
       },
     },
   ],
